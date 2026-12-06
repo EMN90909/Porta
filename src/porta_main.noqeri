@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Read one isolated function from stdin, write native Noqeri to stdout.
+// A leading 'fn' or 'func' selects Rust or Go. No legacy code is executed.
+import "porta_translate.noqeri"
+import "porta_types.noqeri"
+extern function abiRead(handle: usize, data: *u8, count: usize): isize
+extern function abiWrite(handle: usize, data: *u8, count: usize): isize
+extern function processExit(code: int): void
+
+function porta_main(): int {
+    let input: [u8; 8193]
+    let output: [u8; 512]
+    let used: usize = 0 as usize
+    while used < len(input) {
+        let n: isize = abiRead(0 as usize, &input[used], len(input) - used)
+        if n < 0 as isize { return 2 }
+        if n == 0 as isize { break }
+        if n as usize > len(input) - used { return 2 }
+        used = used + n as usize
+    }
+    if used == 0 as usize || used > 8192 as usize { return 2 }
+    let source: []u8 = slice(&input[0 as usize], used)
+    let count: isize = porta_translate_scalar(source, porta_language_rust(), slice(output))
+    if count == -1 as isize { count = porta_translate_scalar(source, porta_language_golang(), slice(output)) }
+    if count <= 0 as isize { return 3 }
+    let offset: usize = 0 as usize
+    while offset < count as usize {
+        let n: isize = abiWrite(1 as usize, &output[offset], count as usize - offset)
+        if n <= 0 as isize || n as usize > count as usize - offset { return 4 }
+        offset = offset + n as usize
+    }
+    return 0
+}
+processExit(porta_main())

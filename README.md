@@ -1,15 +1,41 @@
-# Porta`
+# Porta
 
-Noqerithing is Noqeri's version of a whole-project migration tool: a checked,
-incremental path from Python, TypeScript/JavaScript, React, Rust, Go, or Zig to
-native Noqeri. It uses a strangler front-door so a production unit can remain
-on the legacy implementation while the Noqeri implementation is recorded,
-compared, shadowed, and finally promoted.
+Porta is the Noqeri migration toolkit. It distinguishes actual generated
+Noqeri source from migration inventory, agent-written ports and verified
+production promotion.
 
-This first implementation is deliberately small and native. The runtime core
-in `src/` has no subprocess, filesystem, network, allocator, or host-language
-authority. It accepts caller-owned buffers, which makes the boundary suitable
-for the Noqeri checked IR and for deterministic agent-generated tooling.
+## Native scalar translation (experimental, qualification required)
+
+The new `src/porta_translate.noqeri` module implements a bounded,
+deterministic tokenizer, strict token grammar and Noqeri code emitter.
+`src/porta_main.noqeri` is a Noqeri-only stdin/stdout entry point.
+
+```sh
+noqeri build-exe src/porta_main.noqeri porta-native
+printf '%s\n' 'fn add(x: i64, y: i64) -> i64 { x + y }' | ./porta-native > add.noqeri
+noqeri check add.noqeri
+NOQERI_COMPILER=/absolute/path/to/noqeri bash scripts/qualify-native.sh
+```
+
+Supported input: one isolated, syntactically valid Rust or Go function with
+two distinct ASCII identifier parameters of type i64/int64, an i64/int64
+return type, and a single +, - or * expression over the parameters.
+Go requires an explicit return, Rust a tail expression. Go's optional final
+semicolon is accepted. Generated names are prefixed with `ported_`.
+Arithmetic equivalence is limited to inputs whose result fits signed i64;
+overflow behavior is not translated. Source should first be validated by
+its original language toolchain. The grammar rejects additional statements,
+unknown operands, comments, trailing tokens, unsupported operators and
+languages; it is not a general source-language validator. Input/output
+buffers must not overlap. Error returns never qualify a target for promotion.
+
+The native executable and tests require a compiler/runtime that implements
+abiRead, abiWrite and processExit. No native build success is claimed until
+the qualification script passes with a real compiler. Project traversal,
+dependency migration, automatic fixtures, classes, templates, full web
+framework rewrites and generalized foreign-language lowering remain open.
+
+## Existing incremental migration library
 
 ## Repository layout
 
@@ -19,6 +45,8 @@ src/porta_types.noqeri        bounded manifest, fixture, bridge, gate records
 src/porta_analyze.noqeri      deterministic source inventory and policy scan
 src/porta_language.noqeri     normalized frontend/backend language profiles
 src/porta_convert.noqeri      fail-closed conversion preparation gate
+src/porta_translate.noqeri    native scalar translation subset
+src/porta_main.noqeri         native stdin/stdout conversion entry
 src/porta_nqon.noqeri         canonical NQON v1 codec
 src/porta_record.noqeri       deterministic observation/fixture recorder
 src/porta_diff.noqeri         field-by-field differential fixture comparison
@@ -27,7 +55,8 @@ src/porta_front_door.noqeri  shadow/live/fallback/lift state machine
 src/porta_gate.noqeri         parity + Mini-Miri + static verification gate
 src/porta_lift.noqeri         safe legacy-runtime removal gate
 src/porta_mcp.noqeri          shared MCP/CLI dispatch policy
-scripts/porta-agent.mjs       project inventory and migration-plan generator
+scripts/porta-agent.mjs       legacy Node inventory (not native conversion)
+scripts/qualify-native.sh     mandatory compiler/executable qualification
 templates/                    thin host-language bridge examples
 skills.md                     instructions for AI agents
 ```
@@ -70,15 +99,15 @@ templates cover Python `ctypes`, TypeScript/JavaScript/Node.js `koffi`, Go
 `cgo`, Rust/Zig native FFI, React/Next.js/SvelteKit server actions, and native
 HTML/CSS/Vue document contracts.
 
-The conversion planner is deliberately fail-closed: inventory and analysis do
-not equal conversion. An agent must implement each Noqeri target, record its
+The conversion planner remains fail-closed: inventory and analysis do
+not equal conversion. The scalar translator is separate from this planner. An agent must implement each Noqeri target, record its
 fixtures, and pass the gate before `requires_agent_port` can be cleared.
 
 The C ABI expected by the templates is:
 
 ```c
-typedef struct { const unsigned char *ptr; size_t len; } NqonSlice;
-NqonSlice NqonSlice(const unsigned char *input, size_t input_len);
+typedef struct { const unsigned char *ptr; size_t len; } PortaNqonSlice;
+PortaNqonSlice NqonSlice(const unsigned char *input, size_t input_len);
 void noqeri_free(const unsigned char *ptr, size_t len);
 ```
 

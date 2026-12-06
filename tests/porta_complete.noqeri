@@ -57,6 +57,12 @@ function completeSmoke(): int {
     porta_front_door_init(&frontDoor)
     if porta_front_door_shadow(unit, &frontDoor) != 0 as isize { return 15 }
     if porta_front_door_route(unit, &frontDoor, true) != porta_route_shadow_compare() { return 16 }
+    unit.parityCases = 0 as u32
+    if porta_front_door_promote(&frontDoor, unit) == 0 as isize { return 20 }
+    frontDoor.liveUnits = 1 as u32
+    if porta_front_door_lift(&frontDoor, &manifest) { return 21 }
+    frontDoor.liveUnits = 0 as u32
+    unit.parityCases = 1 as u32
     if porta_front_door_promote(&frontDoor, unit) != 0 as isize { return 17 }
     if porta_front_door_route(unit, &frontDoor, true) != porta_route_noqeri() { return 18 }
     let lift: PortaLiftResult

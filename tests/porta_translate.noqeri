@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+import "../src/porta_translate.noqeri"
+import "../src/porta_types.noqeri"
+function translationSmoke(): int {
+    let output: [u8; 512]
+    let tiny: [u8; 1]
+    let src0: [u8; 39] = [102 as u8,110 as u8,32 as u8,97 as u8,100 as u8,100 as u8,40 as u8,120 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,121 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,32 as u8,45 as u8,62 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,120 as u8,32 as u8,43 as u8,32 as u8,121 as u8,32 as u8,125 as u8]
+    let want0: [u8; 65] = [101 as u8,120 as u8,112 as u8,111 as u8,114 as u8,116 as u8,32 as u8,102 as u8,117 as u8,110 as u8,99 as u8,116 as u8,105 as u8,111 as u8,110 as u8,32 as u8,112 as u8,111 as u8,114 as u8,116 as u8,101 as u8,100 as u8,95 as u8,97 as u8,100 as u8,100 as u8,40 as u8,97 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,98 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,114 as u8,101 as u8,116 as u8,117 as u8,114 as u8,110 as u8,32 as u8,97 as u8,32 as u8,43 as u8,32 as u8,98 as u8,32 as u8,125 as u8,10 as u8]
+    let result0: isize = porta_translate_scalar(slice(src0), porta_language_rust(), slice(output))
+    if result0 != len(want0) as isize { return 1 }
+    if !porta_equal(slice(&output[0 as usize], result0 as usize), slice(want0)) { return 1 }
+    if porta_translate_scalar(slice(src0), porta_language_rust(), slice(tiny)) != -2 as isize { return 1 }
+    let src1: [u8; 50] = [102 as u8,117 as u8,110 as u8,99 as u8,32 as u8,115 as u8,117 as u8,98 as u8,40 as u8,120 as u8,32 as u8,105 as u8,110 as u8,116 as u8,54 as u8,52 as u8,44 as u8,32 as u8,121 as u8,32 as u8,105 as u8,110 as u8,116 as u8,54 as u8,52 as u8,41 as u8,32 as u8,105 as u8,110 as u8,116 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,114 as u8,101 as u8,116 as u8,117 as u8,114 as u8,110 as u8,32 as u8,121 as u8,32 as u8,45 as u8,32 as u8,120 as u8,59 as u8,32 as u8,125 as u8]
+    let want1: [u8; 65] = [101 as u8,120 as u8,112 as u8,111 as u8,114 as u8,116 as u8,32 as u8,102 as u8,117 as u8,110 as u8,99 as u8,116 as u8,105 as u8,111 as u8,110 as u8,32 as u8,112 as u8,111 as u8,114 as u8,116 as u8,101 as u8,100 as u8,95 as u8,115 as u8,117 as u8,98 as u8,40 as u8,97 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,98 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,114 as u8,101 as u8,116 as u8,117 as u8,114 as u8,110 as u8,32 as u8,98 as u8,32 as u8,45 as u8,32 as u8,97 as u8,32 as u8,125 as u8,10 as u8]
+    let result1: isize = porta_translate_scalar(slice(src1), porta_language_golang(), slice(output))
+    if result1 != len(want1) as isize { return 2 }
+    if !porta_equal(slice(&output[0 as usize], result1 as usize), slice(want1)) { return 2 }
+    if porta_translate_scalar(slice(src1), porta_language_golang(), slice(tiny)) != -2 as isize { return 2 }
+    let src2: [u8; 39] = [102 as u8,110 as u8,32 as u8,109 as u8,117 as u8,108 as u8,40 as u8,120 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,121 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,32 as u8,45 as u8,62 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,121 as u8,32 as u8,42 as u8,32 as u8,121 as u8,32 as u8,125 as u8]
+    let want2: [u8; 65] = [101 as u8,120 as u8,112 as u8,111 as u8,114 as u8,116 as u8,32 as u8,102 as u8,117 as u8,110 as u8,99 as u8,116 as u8,105 as u8,111 as u8,110 as u8,32 as u8,112 as u8,111 as u8,114 as u8,116 as u8,101 as u8,100 as u8,95 as u8,109 as u8,117 as u8,108 as u8,40 as u8,97 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,98 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,114 as u8,101 as u8,116 as u8,117 as u8,114 as u8,110 as u8,32 as u8,98 as u8,32 as u8,42 as u8,32 as u8,98 as u8,32 as u8,125 as u8,10 as u8]
+    let result2: isize = porta_translate_scalar(slice(src2), porta_language_rust(), slice(output))
+    if result2 != len(want2) as isize { return 3 }
+    if !porta_equal(slice(&output[0 as usize], result2 as usize), slice(want2)) { return 3 }
+    if porta_translate_scalar(slice(src2), porta_language_rust(), slice(tiny)) != -2 as isize { return 3 }
+    let src3: [u8; 37] = [102 as u8,110 as u8,32 as u8,102 as u8,40 as u8,120 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,121 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,32 as u8,45 as u8,62 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,120 as u8,32 as u8,47 as u8,32 as u8,121 as u8,32 as u8,125 as u8]
+    if porta_translate_scalar(slice(src3), porta_language_rust(), slice(output)) != -1 as isize { return 4 }
+    let src4: [u8; 37] = [102 as u8,110 as u8,32 as u8,102 as u8,40 as u8,120 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,121 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,32 as u8,45 as u8,62 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,120 as u8,32 as u8,43 as u8,32 as u8,122 as u8,32 as u8,125 as u8]
+    if porta_translate_scalar(slice(src4), porta_language_rust(), slice(output)) != -1 as isize { return 5 }
+    let src5: [u8; 37] = [102 as u8,110 as u8,32 as u8,102 as u8,40 as u8,120 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,120 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,32 as u8,45 as u8,62 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,120 as u8,32 as u8,43 as u8,32 as u8,120 as u8,32 as u8,125 as u8]
+    if porta_translate_scalar(slice(src5), porta_language_rust(), slice(output)) != -1 as isize { return 6 }
+    let src6: [u8; 43] = [102 as u8,110 as u8,32 as u8,102 as u8,40 as u8,120 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,121 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,32 as u8,45 as u8,62 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,120 as u8,32 as u8,43 as u8,32 as u8,121 as u8,32 as u8,125 as u8,32 as u8,101 as u8,120 as u8,116 as u8,114 as u8,97 as u8]
+    if porta_translate_scalar(slice(src6), porta_language_rust(), slice(output)) != -1 as isize { return 7 }
+    let src7: [u8; 35] = [102 as u8,110 as u8,32 as u8,102 as u8,40 as u8,120 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,121 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,32 as u8,45 as u8,62 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,120 as u8,32 as u8,43 as u8,32 as u8,121 as u8]
+    if porta_translate_scalar(slice(src7), porta_language_rust(), slice(output)) != -1 as isize { return 8 }
+    let src8: [u8; 22] = [100 as u8,101 as u8,102 as u8,32 as u8,102 as u8,40 as u8,120 as u8,44 as u8,121 as u8,41 as u8,58 as u8,32 as u8,114 as u8,101 as u8,116 as u8,117 as u8,114 as u8,110 as u8,32 as u8,120 as u8,43 as u8,121 as u8]
+    if porta_translate_scalar(slice(src8), porta_language_python(), slice(output)) != -1 as isize { return 9 }
+    return 0
+}
+if translationSmoke() == 0 { print("PORTA_TRANSLATE_PASS") } else { print("PORTA_TRANSLATE_FAIL") }
