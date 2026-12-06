@@ -67,7 +67,10 @@ export function porta_front_door_route(unit: *PortaUnit, frontDoor: *PortaFrontD
         return porta_route_noqeri()
     }
     if unit.state == porta_state_shadow() as u8 && frontDoor.shadowEnabled {
-        if parityPassed { frontDoor.legacyCalls = frontDoor.legacyCalls + 1 as u64; return porta_route_shadow_compare() }
+        if parityPassed {
+            frontDoor.legacyCalls = frontDoor.legacyCalls + 1 as u64
+            return porta_route_shadow_compare()
+        }
         if frontDoor.fallbackEnabled {
             frontDoor.legacyCalls = frontDoor.legacyCalls + 1 as u64
             frontDoor.fallbackCalls = frontDoor.fallbackCalls + 1 as u64

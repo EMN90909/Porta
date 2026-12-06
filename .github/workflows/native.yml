@@ -1,0 +1,25 @@
+name: Native Porta qualification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: EMN90909/Noqeri
+          ref: a69962be79f11cf92370fd70de2c900a2a6cb8e2
+          path: .compiler
+      - name: Build pinned Noqeri compiler
+        run: |
+          cmake -S .compiler -B .compiler/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build .compiler/build --target noqeri --parallel 2
+      - name: Check, execute and qualify native Porta
+        run: NOQERI_COMPILER="$PWD/.compiler/build/noqeri" bash scripts/qualify-native.sh
+      - name: Check C bridge declaration
+        run: cc -std=c11 -Wall -Wextra -Werror -fsyntax-only -x c templates/porta_abi.h

@@ -8,9 +8,9 @@
 typedef struct {
     const uint8_t *ptr;
     size_t len;
-} NqonSlice;
+} PortaNqonSlice;
 
-NqonSlice NqonSlice(const uint8_t *input, size_t input_len);
+PortaNqonSlice NqonSlice(const uint8_t *input, size_t input_len);
 void noqeri_free(const uint8_t *ptr, size_t len);
 
 #endif
