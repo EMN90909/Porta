@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 const std = @import("std");
-const NqonSlice = extern struct { ptr: [*]const u8, len: usize };
-extern fn NqonSlice(input: [*]const u8, input_len: usize) NqonSlice;
+const PortaNqonSlice = extern struct { ptr: [*]const u8, len: usize };
+extern fn NqonSlice(input: [*]const u8, input_len: usize) PortaNqonSlice;
 extern fn noqeri_free(ptr: [*]const u8, len: usize) void;
 
 pub fn callPorta(allocator: std.mem.Allocator, input: []const u8) ![]u8 {

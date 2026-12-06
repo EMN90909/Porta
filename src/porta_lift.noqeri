@@ -3,6 +3,7 @@ module noqeri.porta.lift
 
 import "porta_types.noqeri"
 import "porta_front_door.noqeri"
+import "porta_gate.noqeri"
 
 export function porta_lift_check(frontDoor: *PortaFrontDoor, manifest: *PortaManifest, result: *PortaLiftResult): bool {
     if result == null { return false }
@@ -11,13 +12,15 @@ export function porta_lift_check(frontDoor: *PortaFrontDoor, manifest: *PortaMan
     result.fallbackCalls = frontDoor.fallbackCalls
     result.liveUnits = frontDoor.liveUnits
     if frontDoor.fallbackCalls != 0 as u64 { result.blockedReason = 2 as u8; return false }
-    if frontDoor.liveUnits != manifest.unitCount as u32 { result.blockedReason = 3 as u8; return false }
+    let gate: PortaGateResult
+    if !porta_gate_analyze(manifest, &gate) || !porta_all_live(manifest) { result.blockedReason = 3 as u8; return false }
+    if frontDoor.liveUnits != manifest.unitCount as u32 || frontDoor.shadowUnits != 0 as u32 { result.blockedReason = 3 as u8; return false }
     result.ready = true
     return true
 }
 
 export function porta_lift_execute(frontDoor: *PortaFrontDoor, manifest: *PortaManifest, result: *PortaLiftResult): bool {
     if !porta_lift_check(frontDoor, manifest, result) { return false }
-    result.lifted = porta_front_door_lift(frontDoor)
+    result.lifted = porta_front_door_lift(frontDoor, manifest)
     return result.lifted
 }

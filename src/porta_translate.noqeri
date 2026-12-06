@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Deterministic translator for a deliberately restricted scalar subset.
+// No filesystem, subprocess, model, foreign runtime or source execution.
+module noqeri.porta.translate
+import "porta_types.noqeri"
+
+record PortaCursor { offset: usize }
+record PortaToken { start: usize end: usize }
+record PortaWriter { used: usize }
+
+function porta_letter(c: u8): bool {
+    return (c >= 65 as u8 && c <= 90 as u8) || (c >= 97 as u8 && c <= 122 as u8) || c == 95 as u8
+}
+function porta_digit(c: u8): bool { return c >= 48 as u8 && c <= 57 as u8 }
+function porta_space(c: u8): bool { return c == 32 as u8 || c == 9 as u8 || c == 10 as u8 || c == 13 as u8 }
+function porta_next(source: []u8, cursor: *PortaCursor, token: *PortaToken): bool {
+    while cursor.offset < len(source) && porta_space(source[cursor.offset]) { cursor.offset = cursor.offset + 1 as usize }
+    token.start = cursor.offset
+    token.end = cursor.offset
+    if cursor.offset >= len(source) { return false }
+    let c: u8 = source[cursor.offset]
+    cursor.offset = cursor.offset + 1 as usize
+    if porta_letter(c) {
+        while cursor.offset < len(source) && (porta_letter(source[cursor.offset]) || porta_digit(source[cursor.offset])) {
+            cursor.offset = cursor.offset + 1 as usize
+        }
+    } else if c == 45 as u8 && cursor.offset < len(source) && source[cursor.offset] == 62 as u8 {
+        cursor.offset = cursor.offset + 1 as usize
+    }
+    token.end = cursor.offset
+    return true
+}
+function porta_expect(source: []u8, cursor: *PortaCursor, word: []u8): bool {
+    let token: PortaToken
+    if !porta_next(source, cursor, &token) { return false }
+    if token.end - token.start != len(word) { return false }
+    let i: usize = 0 as usize
+    while i < len(word) {
+        if source[token.start + i] != word[i] { return false }
+        i = i + 1 as usize
+    }
+    return true
+}
+function porta_identifier(source: []u8, cursor: *PortaCursor, token: *PortaToken): bool {
+    if !porta_next(source, cursor, token) { return false }
+    return porta_letter(source[token.start]) && token.end - token.start <= 64 as usize
+}
+function porta_same_token(source: []u8, a: *PortaToken, b: *PortaToken): bool {
+    if a.end - a.start != b.end - b.start { return false }
+    let i: usize = 0 as usize
+    while i < a.end - a.start {
+        if source[a.start + i] != source[b.start + i] { return false }
+        i = i + 1 as usize
+    }
+    return true
+}
+function porta_write_byte(output: []u8, writer: *PortaWriter, value: u8): bool {
+    if writer.used >= len(output) { return false }
+    output[writer.used] = value
+    writer.used = writer.used + 1 as usize
+    return true
+}
+function porta_write_bytes(output: []u8, writer: *PortaWriter, bytes: []u8): bool {
+    let i: usize = 0 as usize
+    while i < len(bytes) {
+        if !porta_write_byte(output, writer, bytes[i]) { return false }
+        i = i + 1 as usize
+    }
+    return true
+}
+function porta_expect_0(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 2] = [102 as u8,110 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_1(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 4] = [102 as u8,117 as u8,110 as u8,99 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_2(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 3] = [105 as u8,54 as u8,52 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_3(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 5] = [105 as u8,110 as u8,116 as u8,54 as u8,52 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_4(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 6] = [114 as u8,101 as u8,116 as u8,117 as u8,114 as u8,110 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_5(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 1] = [40 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_6(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 1] = [41 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_7(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 1] = [44 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_8(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 1] = [58 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_9(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 2] = [45 as u8,62 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_10(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 1] = [123 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_11(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 1] = [125 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+function porta_expect_12(source: []u8, cursor: *PortaCursor): bool {
+    let word: [u8; 1] = [59 as u8]
+    return porta_expect(source, cursor, slice(word))
+}
+
+// Returns bytes written, -1 unsupported/malformed, -2 insufficient output.
+// Input must be a valid isolated Rust or Go function with two signed 64-bit
+// parameters. Arithmetic parity is scoped to inputs whose result fits i64.
+// Output uses ported_<name> and canonical parameters a/b; never marks a unit live.
+export function porta_translate_scalar(source: []u8, language: u8, output: []u8): isize {
+    if len(source) == 0 as usize || len(source) > 8192 as usize { return -1 as isize }
+    let rust: bool = language == porta_language_rust()
+    if !rust && language != porta_language_golang() { return -1 as isize }
+    let cursor: PortaCursor
+    cursor.offset = 0 as usize
+    if rust {
+        if !porta_expect_0(source, &cursor) { return -1 as isize }
+    } else if !porta_expect_1(source, &cursor) { return -1 as isize }
+    let name: PortaToken
+    let a: PortaToken
+    let b: PortaToken
+    if !porta_identifier(source, &cursor, &name) || !porta_expect_5(source, &cursor) || !porta_identifier(source, &cursor, &a) { return -1 as isize }
+    if rust {
+        if !porta_expect_8(source, &cursor) || !porta_expect_2(source, &cursor) { return -1 as isize }
+    } else if !porta_expect_3(source, &cursor) { return -1 as isize }
+    if !porta_expect_7(source, &cursor) || !porta_identifier(source, &cursor, &b) || porta_same_token(source, &a, &b) { return -1 as isize }
+    if rust {
+        if !porta_expect_8(source, &cursor) || !porta_expect_2(source, &cursor) { return -1 as isize }
+    } else if !porta_expect_3(source, &cursor) { return -1 as isize }
+    if !porta_expect_6(source, &cursor) { return -1 as isize }
+    if rust {
+        if !porta_expect_9(source, &cursor) || !porta_expect_2(source, &cursor) { return -1 as isize }
+    } else if !porta_expect_3(source, &cursor) { return -1 as isize }
+    if !porta_expect_10(source, &cursor) { return -1 as isize }
+    if !rust && !porta_expect_4(source, &cursor) { return -1 as isize }
+    let left: PortaToken
+    let right: PortaToken
+    let op: PortaToken
+    if !porta_identifier(source, &cursor, &left) || !porta_next(source, &cursor, &op) || !porta_identifier(source, &cursor, &right) { return -1 as isize }
+    if op.end - op.start != 1 as usize { return -1 as isize }
+    let operation: u8 = source[op.start]
+    if operation != 43 as u8 && operation != 45 as u8 && operation != 42 as u8 { return -1 as isize }
+    let lhs: u8 = 97 as u8
+    let rhs: u8 = 97 as u8
+    if porta_same_token(source, &left, &b) { lhs = 98 as u8 }
+    else if !porta_same_token(source, &left, &a) { return -1 as isize }
+    if porta_same_token(source, &right, &b) { rhs = 98 as u8 }
+    else if !porta_same_token(source, &right, &a) { return -1 as isize }
+    if !rust {
+        let saved: usize = cursor.offset
+        if !porta_expect_12(source, &cursor) { cursor.offset = saved }
+    }
+    if !porta_expect_11(source, &cursor) { return -1 as isize }
+    let trailing: PortaToken
+    if porta_next(source, &cursor, &trailing) { return -1 as isize }
+    // Compute exact capacity before writing; no partial output on error.
+    let prefix: [u8; 23] = [101 as u8,120 as u8,112 as u8,111 as u8,114 as u8,116 as u8,32 as u8,102 as u8,117 as u8,110 as u8,99 as u8,116 as u8,105 as u8,111 as u8,110 as u8,32 as u8,112 as u8,111 as u8,114 as u8,116 as u8,101 as u8,100 as u8,95 as u8]
+    let signature: [u8; 31] = [40 as u8,97 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,44 as u8,32 as u8,98 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,41 as u8,58 as u8,32 as u8,105 as u8,54 as u8,52 as u8,32 as u8,123 as u8,32 as u8,114 as u8,101 as u8,116 as u8,117 as u8,114 as u8,110 as u8,32 as u8]
+    let suffix: [u8; 3] = [32 as u8,125 as u8,10 as u8]
+    if len(output) < len(prefix) + name.end - name.start + len(signature) + 5 as usize + len(suffix) { return -2 as isize }
+    let writer: PortaWriter
+    writer.used = 0 as usize
+    if !porta_write_bytes(output, &writer, slice(prefix)) { return -2 as isize }
+    let i: usize = name.start
+    while i < name.end {
+        if !porta_write_byte(output, &writer, source[i]) { return -2 as isize }
+        i = i + 1 as usize
+    }
+    if !porta_write_bytes(output, &writer, slice(signature)) { return -2 as isize }
+    if !porta_write_byte(output, &writer, lhs) || !porta_write_byte(output, &writer, 32 as u8) || !porta_write_byte(output, &writer, operation) || !porta_write_byte(output, &writer, 32 as u8) || !porta_write_byte(output, &writer, rhs) { return -2 as isize }
+    if !porta_write_bytes(output, &writer, slice(suffix)) { return -2 as isize }
+    return writer.used as isize
+}

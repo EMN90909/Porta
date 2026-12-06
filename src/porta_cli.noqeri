@@ -20,7 +20,7 @@ export function porta_cli_run(operation: u8, manifest: *PortaManifest, result: *
     return porta_mcp_dispatch(operation, manifest, result)
 }
 
-export function porta_cli_lift(frontDoor: *PortaFrontDoor): isize {
-    if porta_front_door_lift(frontDoor) { return 0 as isize }
+export function porta_cli_lift(frontDoor: *PortaFrontDoor, manifest: *PortaManifest): isize {
+    if porta_front_door_lift(frontDoor, manifest) { return 0 as isize }
     return -1 as isize
 }

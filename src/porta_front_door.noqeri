@@ -2,6 +2,7 @@
 module noqeri.porta.front_door
 
 import "porta_types.noqeri"
+import "porta_gate.noqeri"
 
 export function porta_route_legacy(): u8 { return 0 as u8 }
 export function porta_route_noqeri(): u8 { return 1 as u8 }
@@ -24,6 +25,9 @@ export function porta_front_door_promote(frontDoor: *PortaFrontDoor, unit: *Port
     if frontDoor == null || unit == null { return -1 as isize }
     if unit.state != porta_state_shadow() as u8 { return -2 as isize }
     if frontDoor.shadowUnits == 0 as u32 { return -3 as isize }
+    if unit.idLen == 0 as usize || unit.idLen > len(unit.id) || unit.sourceLen == 0 as usize || unit.sourceLen > len(unit.source) || unit.targetLen == 0 as usize || unit.targetLen > len(unit.target) { return -4 as isize }
+    if unit.caseCount == 0 as u32 || unit.parityCases != unit.caseCount || unit.diffCount != 0 as u32 { return -4 as isize }
+    if unit.borrowViolations != 0 as u32 || unit.boundsViolations != 0 as u32 || unit.uafViolations != 0 as u32 || unit.unauthorizedUnsafe != 0 as u32 || unit.todoStubs != 0 as u32 || unit.hardcodedAnswers != 0 as u32 { return -4 as isize }
     unit.state = porta_state_live() as u8
     unit.killSwitch = false
     frontDoor.shadowUnits = frontDoor.shadowUnits - 1 as u32
@@ -63,9 +67,12 @@ export function porta_front_door_route(unit: *PortaUnit, frontDoor: *PortaFrontD
         return porta_route_noqeri()
     }
     if unit.state == porta_state_shadow() as u8 && frontDoor.shadowEnabled {
-        frontDoor.legacyCalls = frontDoor.legacyCalls + 1 as u64
-        if parityPassed { return porta_route_shadow_compare() }
+        if parityPassed {
+            frontDoor.legacyCalls = frontDoor.legacyCalls + 1 as u64
+            return porta_route_shadow_compare()
+        }
         if frontDoor.fallbackEnabled {
+            frontDoor.legacyCalls = frontDoor.legacyCalls + 1 as u64
             frontDoor.fallbackCalls = frontDoor.fallbackCalls + 1 as u64
             return porta_route_fallback()
         }
@@ -83,9 +90,23 @@ export function porta_front_door_kill(unit: *PortaUnit): isize {
     return 0 as isize
 }
 
-export function porta_front_door_lift(frontDoor: *PortaFrontDoor): bool {
+export function porta_front_door_lift(frontDoor: *PortaFrontDoor, manifest: *PortaManifest): bool {
     if frontDoor == null || frontDoor.fallbackCalls != 0 as u64 { return false }
+    let gate: PortaGateResult
+    if !porta_gate_analyze(manifest, &gate) { return false }
+    if !porta_all_live(manifest) { return false }
+    if porta_front_door_sync(frontDoor, manifest) != 0 as isize || frontDoor.liveUnits != manifest.unitCount as u32 || frontDoor.shadowUnits != 0 as u32 { return false }
     frontDoor.fallbackEnabled = false
     frontDoor.shadowEnabled = false
+    return true
+}
+
+export function porta_all_live(manifest: *PortaManifest): bool {
+    if !porta_gate_manifest_valid(manifest) { return false }
+    let index: usize = 0 as usize
+    while index < manifest.unitCount {
+        if manifest.units[index].state != porta_state_live() as u8 || manifest.units[index].killSwitch { return false }
+        index = index + 1 as usize
+    }
     return true
 }

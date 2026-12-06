@@ -5,8 +5,8 @@ package porta
 #cgo LDFLAGS: -L. -lport
 #include <stdint.h>
 #include <stdlib.h>
-typedef struct { const uint8_t *ptr; size_t len; } NqonSlice;
-NqonSlice NqonSlice(const uint8_t *input, size_t input_len);
+typedef struct { const uint8_t *ptr; size_t len; } PortaNqonSlice;
+PortaNqonSlice NqonSlice(const uint8_t *input, size_t input_len);
 void noqeri_free(const uint8_t *ptr, size_t len);
 */
 import "C"
@@ -19,5 +19,6 @@ func CallPorta(input []byte) []byte {
 	defer C.noqeri_free(result.ptr, result.len)
 	if result.len != 0 && result.ptr == nil { panic("invalid Noqeri NQON slice") }
 	if result.len == 0 { return []byte{} }
+	if uint64(result.len) > 2147483647 { panic("Noqeri response exceeds C.int") }
 	return C.GoBytes(unsafe.Pointer(result.ptr), C.int(result.len))
 }
