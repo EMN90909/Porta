@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 import { useCallback, useState } from "react";
 import { callPorta } from "../typescript/porta_bridge";
 

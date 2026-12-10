@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 module noqeri.porta.language
 
 import "porta_types.noqeri"
@@ -17,7 +17,7 @@ export function porta_language_profile(language: u8, profile: *PortaLanguageProf
     profile.serverRuntime = false
     profile.bridgeRequired = true
     profile.nativeWebTarget = false
-    if language == porta_language_python() || language == porta_language_rust() || language == porta_language_golang() || language == porta_language_zig() {
+    if language == porta_language_python() || language == porta_language_rust() || language == porta_language_golang() || language == porta_language_zig() || language == porta_language_c() || language == porta_language_ruby() || language == porta_language_java() || language == porta_language_kotlin() || language == porta_language_csharp() || language == porta_language_php() || language == porta_language_powershell() || language == porta_language_swift() {
         profile.backend = true
         profile.serverRuntime = true
     } else if language == porta_language_html() || language == porta_language_css() {

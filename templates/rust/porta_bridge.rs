@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 #[repr(C)]
 pub struct NqonSlice { pub ptr: *const u8, pub len: usize }
 extern "C" {

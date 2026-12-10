@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 module noqeri.porta.bridge
 
 import "porta_types.noqeri"
@@ -39,10 +39,18 @@ export function porta_bridge_template_id(language: u8): u8 {
 }
 
 export function porta_bridge_requires_koffi(language: u8): bool {
-    return language == porta_language_typescript() || language == porta_language_react() || language == porta_language_nextjs() || language == porta_language_nodejs() || language == porta_language_sveltekit()
+    return language == porta_language_typescript() || language == porta_language_javascript() || language == porta_language_react() || language == porta_language_nextjs() || language == porta_language_nodejs() || language == porta_language_sveltekit()
+}
+
+export function porta_bridge_requires_napi(language: u8): bool {
+    return language == porta_language_typescript() || language == porta_language_javascript() || language == porta_language_nodejs() || language == porta_language_react() || language == porta_language_nextjs() || language == porta_language_sveltekit() || language == porta_language_vue()
 }
 
 export function porta_bridge_requires_ctypes(language: u8): bool {
+    return language == porta_language_python()
+}
+
+export function porta_bridge_requires_pyo3(language: u8): bool {
     return language == porta_language_python()
 }
 
@@ -50,8 +58,28 @@ export function porta_bridge_requires_cgo(language: u8): bool {
     return language == porta_language_golang()
 }
 
+export function porta_bridge_requires_ruby_ext(language: u8): bool {
+    return language == porta_language_ruby()
+}
+
+export function porta_bridge_requires_jni(language: u8): bool {
+    return language == porta_language_java() || language == porta_language_kotlin()
+}
+
+export function porta_bridge_requires_pinvoke(language: u8): bool {
+    return language == porta_language_csharp() || language == porta_language_powershell()
+}
+
+export function porta_bridge_requires_php_ffi(language: u8): bool {
+    return language == porta_language_php()
+}
+
 export function porta_bridge_requires_native_ffi(language: u8): bool {
-    return language == porta_language_rust() || language == porta_language_zig()
+    return language == porta_language_rust() || language == porta_language_zig() || language == porta_language_c() || language == porta_language_swift()
+}
+
+export function porta_bridge_supports_batch(language: u8): bool {
+    return language != porta_language_c() && language != porta_language_php() && language != porta_language_csharp() && language != porta_language_powershell() && language != porta_language_swift() && porta_language_valid(language)
 }
 
 export function porta_bridge_is_browser_contract(language: u8): bool {

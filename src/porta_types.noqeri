@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 module noqeri.porta.types
 
 // All records are bounded and serializable. Callers own the storage and pass
@@ -185,8 +185,16 @@ export function porta_language_sveltekit(): u8 { return 10 as u8 }
 export function porta_language_javascript(): u8 { return 11 as u8 }
 export function porta_language_css(): u8 { return 12 as u8 }
 export function porta_language_vue(): u8 { return 13 as u8 }
+export function porta_language_c(): u8 { return 14 as u8 }
+export function porta_language_ruby(): u8 { return 15 as u8 }
+export function porta_language_java(): u8 { return 16 as u8 }
+export function porta_language_kotlin(): u8 { return 17 as u8 }
+export function porta_language_csharp(): u8 { return 18 as u8 }
+export function porta_language_php(): u8 { return 19 as u8 }
+export function porta_language_powershell(): u8 { return 20 as u8 }
+export function porta_language_swift(): u8 { return 21 as u8 }
 
-export function porta_language_max(): u8 { return porta_language_vue() }
+export function porta_language_max(): u8 { return porta_language_swift() }
 
 export function porta_conversion_plan_init(plan: *PortaConversionPlan): void {
     plan.language = 0 as u8

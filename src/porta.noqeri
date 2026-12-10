@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // Porta is the bounded, deterministic migration core for Noqerithing.
 // The package deliberately uses caller-owned fixed buffers: no hidden runtime,
 // allocation, subprocess, network, or filesystem authority is required here.

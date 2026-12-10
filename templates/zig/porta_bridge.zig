@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 const std = @import("std");
 const NqonSlice = extern struct { ptr: [*]const u8, len: usize };
 extern fn NqonSlice(input: [*]const u8, input_len: usize) NqonSlice;

@@ -1,14 +1,15 @@
-# Porta bridge templates
+# Porta Bridge Templates
 
-These are deliberately thin ABI adapters. They do not interpret application
-data and they do not fall back to the legacy runtime. A generated adapter must:
+`noqeri/porta` bridges source programs into native `.so`/`.dylib`/`.dll`/`.a` artifacts built with `noqeri build-lib` and exposes idiomatic wrappers across host runtimes:
 
-1. serialize a bounded request into NQON;
-2. call `NqonSlice` in the Noqeri artifact;
-3. copy the returned bytes before release;
-4. release the returned allocation with `noqeri_free(ptr, len)` on every exit;
-5. pass the copied bytes through the strict NQON decoder.
-
-Use `porta_abi.h` as the shared declaration for C-compatible drivers. The
-language templates cover Python (`ctypes`), TypeScript/JavaScript (`koffi`),
-React actions, Go (`cgo`), Rust FFI, and Zig FFI.
+- **TypeScript / JavaScript / Node.js**: zero-dep N-API native `.node` addon (`node_api.h`) + `napi-rs` crate + `wasm-bindgen` (`wasm32`) + `koffi` fallback + multi-core `Batch` classes.
+- **Python**: CPython C-API native `.so` extension (`Python.h`) + `PyO3` (`abi3`) crate + `ctypes` fallback + multi-core `Batch` classes.
+- **Go**: `cgo` wrapper + batch runner.
+- **Ruby**: Ruby C-API extension (`ruby.h`) + `magnus` crate + `Fiddle` fallback + multi-core `Batch` classes.
+- **Java / Kotlin**: `JNI` native shared library (`jni.h`) + `<Unit>Native.java` / `.kt` wrappers + multi-core `Batch` classes.
+- **C**: `extern "C"` header + drop-in `.so`/`.a` library.
+- **C#**: P/Invoke wrapper (`<Unit>.cs`) + `.csproj`.
+- **PHP**: `ext-ffi` wrapper (`php/<unit>.php`).
+- **PowerShell**: P/Invoke `Add-Type` wrapper (`ps/<unit>.ps1`).
+- **Swift / Zig / Rust**: Direct `extern "C"` RAII wrappers (`PortaBridge.swift`, `porta_bridge.zig`, `porta_bridge.rs`).
+- **Web UI contracts**: React, Next.js, SvelteKit, Vue, HTML, CSS.

@@ -5,5 +5,5 @@ package {
     entry: "src/porta.noqeri"
     profile: "library"
     target: "portable"
-    license: "MIT OR Apache-2.0"
+    license: "MIT"
 }

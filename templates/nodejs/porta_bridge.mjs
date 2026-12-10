@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // Node.js uses the same koffi ABI policy as TypeScript, but remains a server
 // boundary: do not call this from a browser bundle.
 import koffi from "koffi";

@@ -90,9 +90,4 @@ are bounded by `PortaBridgeSpec`.
 
 Copyright (c) 2026 Noqeri contributors.
 
-Licensed under either of:
-
-* MIT (`LICENSE-MIT`)
-* Apache License, Version 2.0 (`LICENSE-APACHE`)
-
-at your option.
+Licensed under the MIT License (`LICENSE-MIT`).

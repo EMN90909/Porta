@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // Use from +server.ts or a form action, not from a browser-only component.
 import { callPorta } from "../typescript/porta_bridge";
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // Vue browser components call a server endpoint; the native artifact stays on
 // the server boundary and is reached through the same NQON contract.
 export type PortaRequest = Uint8Array;

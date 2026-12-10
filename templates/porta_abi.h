@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT OR Apache-2.0 */
+/* SPDX-License-Identifier: MIT */
 #ifndef NOQERI_PORTA_ABI_H
 #define NOQERI_PORTA_ABI_H
 
