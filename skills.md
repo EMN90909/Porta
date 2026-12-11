@@ -38,11 +38,13 @@ Preserve exact observable behavior first (`record` -> `diff` -> `gate`), then be
    ```
    Never bypass `gate`: it enforces `noqeri format --check`, `noqeri check`, zero `TODO`/unguarded `unsafe` stubs, 100% differential parity, untampered provenance, and held-out perturbation tests.
 
-6. **Cut over cleanly with kill switch**:
+6. **Cut over cleanly with kill switch or Scurry native Express front door**:
    ```sh
    node bin/porta.mjs enable <unit-dir>    # switch on (PORTA_MODE=old rolls back instantly)
    node bin/porta.mjs disable <unit-dir>   # restores original source byte-for-byte
+   node bin/porta.mjs app front-door <express-repo> --target scurry --port 18088
    ```
+
 
 ## MCP Server Integration (`porta mcp`)
 

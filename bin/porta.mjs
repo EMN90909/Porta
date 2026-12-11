@@ -208,7 +208,7 @@ Usage:
   } else if (cmd === "app") {
     const sub = positionals[0];
     const root = positionals[1] || ".";
-    if (sub === "front-door") out = appFrontDoor(root, {});
+    if (sub === "front-door") out = appFrontDoor(root, { target: flags.target, port: flags.port, lang: flags.lang });
     else if (sub === "obligations") out = obligationsList(root);
     else throw new Error(`Unknown app subcommand: ${sub}`);
   } else if (cmd === "cases") { out = casesSummary(positionals[0] || "."); }
